@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f2a44" />
+  <title>My Daily Path</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>My Daily Path</h1>
+      <p id="today-label" class="muted"></p>
+    </div>
+    <div class="streak" title="Days in a row with a diary, mood or meditation">
+      <span id="streak-num">0</span>
+      <small>day streak</small>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button data-tab="today" class="active">Today</button>
+    <button data-tab="diary">Diary</button>
+    <button data-tab="mood">Mood</button>
+    <button data-tab="meditate">Meditate</button>
+    <button data-tab="history">History</button>
+  </nav>
+
+  <main>
+    <!-- TODAY -->
+    <section id="tab-today" class="tab active">
+      <div class="card quote-card">
+        <p id="quote-text" class="quote"></p>
+        <p id="quote-author" class="muted"></p>
+        <button id="quote-next" class="ghost small">Another one</button>
+      </div>
+
+      <div class="card">
+        <h2>Today's check-in</h2>
+        <ul class="checklist">
+          <li id="check-diary"><span class="dot"></span>Write today's diary <button class="link" data-go="diary">Open</button></li>
+          <li id="check-mood"><span class="dot"></span>Record how I feel <button class="link" data-go="mood">Open</button></li>
+          <li id="check-med"><span class="dot"></span>Meditate a little <button class="link" data-go="meditate">Open</button></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Today's one goal</h2>
+        <input id="goal-input" type="text" placeholder="The most important thing I will do today…" />
+        <label class="inline"><input id="goal-done" type="checkbox" /> Done!</label>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b id="stat-entries">0</b><span>diary days</span></div>
+        <div class="stat"><b id="stat-minutes">0</b><span>minutes meditated</span></div>
+        <div class="stat"><b id="stat-mood">–</b><span>mood this week</span></div>
+      </div>
+    </section>
+
+    <!-- DIARY -->
+    <section id="tab-diary" class="tab">
+      <div class="card">
+        <div class="row between">
+          <h2>Diary</h2>
+          <input id="diary-date" type="date" />
+        </div>
+        <label for="diary-did">What did I do today?</label>
+        <textarea id="diary-did" rows="5" placeholder="Work, study, people I met, small wins…"></textarea>
+        <label for="diary-say">What do I want to say?</label>
+        <textarea id="diary-say" rows="6" placeholder="Thoughts, worries, hopes, lessons, gratitude…"></textarea>
+        <label for="diary-grateful">One thing I'm grateful for</label>
+        <input id="diary-grateful" type="text" placeholder="…" />
+        <p id="diary-saved" class="muted small-text">Saves automatically as you type.</p>
+      </div>
+    </section>
+
+    <!-- MOOD -->
+    <section id="tab-mood" class="tab">
+      <div class="card">
+        <div class="row between">
+          <h2>How do I feel?</h2>
+          <input id="mood-date" type="date" />
+        </div>
+        <div class="moods" id="mood-buttons"></div>
+        <p class="muted">What's behind it? (pick any)</p>
+        <div class="chips" id="feeling-chips"></div>
+        <label for="mood-note">A note about my feeling</label>
+        <textarea id="mood-note" rows="3" placeholder="Why do I feel this way?"></textarea>
+        <label for="mood-energy">Energy: <span id="energy-val">3</span>/5</label>
+        <input id="mood-energy" type="range" min="1" max="5" value="3" />
+      </div>
+      <div class="card">
+        <h2>Last 30 days</h2>
+        <div class="mood-strip" id="mood-strip"></div>
+        <p class="muted small-text">Tap a day to open it.</p>
+      </div>
+    </section>
+
+    <!-- MEDITATE -->
+    <section id="tab-meditate" class="tab">
+      <div class="card center">
+        <h2>Meditation timer</h2>
+        <div class="presets" id="presets"></div>
+        <div class="custom row">
+          <input id="custom-min" type="number" min="1" max="180" placeholder="min" />
+          <button id="custom-set" class="ghost small">Set</button>
+        </div>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 200 200" class="ring">
+            <circle cx="100" cy="100" r="88" class="ring-bg" />
+            <circle cx="100" cy="100" r="88" class="ring-fg" id="ring-fg" />
+          </svg>
+          <div class="breath" id="breath"></div>
+          <div class="ring-center">
+            <div id="timer-display">05:00</div>
+            <div id="breath-text" class="muted"></div>
+          </div>
+        </div>
+        <div class="row center-row">
+          <button id="timer-start" class="primary">Start</button>
+          <button id="timer-reset" class="ghost">Reset</button>
+        </div>
+        <label class="inline"><input id="breath-guide" type="checkbox" checked /> Breathing guide (in 4s · out 6s)</label>
+        <label class="inline"><input id="bell-on" type="checkbox" checked /> Bell at start &amp; end</label>
+      </div>
+      <div class="card">
+        <h2>Recent sessions</h2>
+        <ul id="session-list" class="plain-list"></ul>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="tab-history" class="tab">
+      <div class="card">
+        <div class="row between">
+          <h2>Past days</h2>
+          <input id="search" type="search" placeholder="Search diary…" />
+        </div>
+        <div id="history-list"></div>
+      </div>
+      <div class="card">
+        <h2>Backup</h2>
+        <p class="muted">Everything is saved only in this browser on this device. Download a backup now and then so you never lose it.</p>
+        <div class="row">
+          <button id="export-btn" class="ghost">Download backup</button>
+          <label class="ghost button-like">Restore backup<input id="import-file" type="file" accept="application/json" hidden /></label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="muted">Day by day, a little better. 🌱</footer>
+  <script src="app.js"></script>
+</body>
+</html>
