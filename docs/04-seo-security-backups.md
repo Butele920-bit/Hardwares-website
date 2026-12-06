@@ -7,8 +7,8 @@ Most Mongolian shoppers search on Google, in Cyrillic, and often find shops thro
 1. **Yoast SEO → Settings:** set the site name and the organisation (company name, logo). Turn on the XML sitemap (it is on by default).
 2. **Google Search Console:** add the domain and submit `https://YOURDOMAIN.mn/sitemap_index.xml`. Also create a **Google Business Profile** for the factory with its address, phone and photos. This matters a lot for "багаж Улаанбаатар" (tools Ulaanbaatar) searches.
 3. **For every product and category**, in the Yoast box below the editor:
-   - **SEO title** (at most about 60 characters): `Product name + key feature | Shop name`, e.g. `Ган алх 500гр – бат бөх бариултай | [Нэр] Үйлдвэр`
-   - **Meta description** (at most about 155 characters), in Mongolian. Say what the product is, the main benefit and "Улаанбаатарт хүргэлттэй" (delivery in Ulaanbaatar).
+   - **SEO title** (at most about 60 characters): `Product name + key feature | Shop name`, e.g. `Ган алх 500гр – бат бөх бариултай | Бахь Бат`
+   - **Meta description** (at most about 155 characters), in Mongolian. Say what the product is, the main benefit and "QPay-ээр төлөөд үйлдвэрээс шууд авна" (pay with QPay, collect at the factory).
 4. **Clean URLs:** permalinks set to "Post name", plus Cyr-To-Lat for Latin slugs. Do not change a product's URL after it has been published. If you must, Yoast Premium or the host can add a redirect.
 5. **Write product names the way customers search**: Mongolian first, then the common Russian or English term in brackets if people use it (e.g. "Түлхүүрийн иж бүрдэл (ключ)").
 6. **Photos:** name the files in Latin before uploading (`gan-alkh-500g.jpg`). Fill in the image **Alt text** in Mongolian. Keep each image under about 300 KB (use the free squoosh.app or tinypng.com to shrink them).
@@ -24,7 +24,7 @@ Most Mongolian shoppers search on Google, in Cyrillic, and often find shops thro
 | Login protection | Wordfence: limit login attempts and turn on the firewall (basic, free) |
 | HTTPS | Forced site-wide by the host (the padlock in the browser) |
 | Payments | No card or bank data ever touches your server. The QPay plugin checks every payment directly with QPay (see doc 03). The QPay **Client secret** is stored only in WooCommerce settings. Never put it in e-mails, chats or Git. |
-| Customer data | Collect only what delivery needs: name, phone, address, optional e-mail. Have a Privacy Policy page. Delete test orders after launch. Never export customer lists to personal USB sticks or chat apps. |
+| Customer data | Collect only what is needed: name, phone, e-mail. Have a Privacy Policy page. Delete test orders after launch. Never export customer lists to personal USB sticks or chat apps. |
 | Plugins | Only from wordpress.org or the official vendor. Never use "nulled" or cracked plugins. Delete (not just deactivate) any plugin you stop using. |
 | Computer hygiene | Log into the admin only from your own devices. Do not save the password on shared computers. |
 | If you suspect a hack | 1) Call the host's support. They can scan the site and restore yesterday's backup. 2) Change all passwords. 3) Change the QPay Client secret in the QPay portal, then in WooCommerce. |

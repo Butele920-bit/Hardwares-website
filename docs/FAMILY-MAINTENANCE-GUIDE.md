@@ -11,7 +11,7 @@
 ## 1. Daily (5–10 minutes)
 
 1. Open **WooCommerce → Orders** (or the phone app).
-2. New paid orders show as **Processing (Боловсруулж буй)**. Prepare and deliver them.
+2. New paid orders show as **Processing (Боловсруулж буй)**. Get the items ready for the customer to collect.
 3. Reply to any customer messages on Facebook or by phone.
 
 ## 2. What the order statuses mean
@@ -19,9 +19,9 @@
 | Status | Meaning | What you do |
 |---|---|---|
 | **Pending payment** (Төлбөр хүлээгдэж буй) | The customer has not paid yet | Nothing. It is cancelled automatically after 1 hour if unpaid. |
-| **Processing** (Боловсруулж буй) | **Paid** and confirmed by QPay | Pack the order and call the customer about delivery |
+| **Processing** (Боловсруулж буй) | **Paid** and confirmed by QPay. The customer already got an e-mail with the pickup address. | Prepare the items. Keep them ready, labelled with the order number. |
 | **On hold** (Түр хүлээлгэсэн) | Needs a person to look at it, e.g. the customer paid **less** than the total | Read the order note. Call the customer. |
-| **Completed** (Дууссан) | Delivered | Set this yourself after delivery |
+| **Completed** (Дууссан) | The customer has collected the items | Set this yourself when they collect |
 | **Cancelled** (Цуцлагдсан) | Not paid in time, or cancelled by you | Nothing. The stock was returned automatically. |
 | **Refunded** (Буцаан олгосон) | Money returned | — |
 
@@ -30,10 +30,16 @@
 ## 3. Processing an order, step by step
 
 1. **WooCommerce → Orders** → click the order.
-2. Check: products, quantity, **phone number**, address, delivery method.
-3. Pack the order. Call the customer to agree the delivery time.
+2. Check: products, quantity and the customer's **name and phone number**.
+3. Prepare the items. Put a paper with the **order number** and the customer's name on them.
 4. If needed, issue the **e-barimt** and write its number in **"Add note"** on the right side.
-5. After delivery, change **Status** to **Completed** and click **Update**. The customer gets an e-mail.
+5. **When the customer arrives:**
+   - Ask for the **order number** (it is in their e-mail) or their phone number.
+   - In the admin, search the orders for that number or phone, and check that the order says **Processing**. That means it is paid.
+   - Hand over the items.
+6. Change **Status** to **Completed** and click **Update**.
+
+> **Never hand over items for an order that says "Pending payment".** That means it is not paid. Use the "QPay төлбөр шалгах" button below first.
 
 ### "The customer says they paid, but the order still says Pending payment"
 1. Open the order. On the right, under **Order actions**, choose **"QPay төлбөр шалгах"**, then click the **›** button.
@@ -55,7 +61,6 @@
    - **Regular price**: numbers only, no ₮, no commas: `25000`
    - **Sale price**: only if it is discounted
    - **Inventory** tab: **SKU** (your code, e.g. `ALKH-500`), tick **Manage stock**, enter the **Stock quantity**
-   - **Shipping** tab: weight. Choose the shipping class "Том овортой" if the item is bulky.
    - **Attributes** tab: size, material, brand. These power the filters.
    - **Short description**: 2–3 key points
 5. Right side:
@@ -94,9 +99,9 @@
 
 ## 7. Changing website text and photos
 
-- **A page** (About us, Delivery, Contact): **Pages** → click the page → click the text and type → **Update**.
+- **A page** (About us, Pickup & payment, Contact): **Pages** → click the page → click the text and type → **Update**.
 - **The home page banner photo:** Pages → Нүүр → click the image → **Replace**.
-- **Delivery prices:** WooCommerce → Settings → **Shipping** → zone "Монгол улс" → edit the method → change **Cost**.
+- **Pickup hours or address:** WooCommerce → Settings → **Shipping** → Local pickup → edit the location. Also update the Contact page and the "Processing order" e-mail (WooCommerce → Settings → Emails).
 - **Phone number or address in the footer:** Appearance → Customize → Footer (Astra) → edit the text.
 - **Any small website text in the wrong language** (buttons, checkout words): Loco Translate → Plugins/Themes → WooCommerce → Mongolian → search for the word → type the new text → **Save**.
 

@@ -8,7 +8,7 @@ Do these steps in order. Allow about **2–3 weeks** for the whole setup. Most o
 
 1. **Apply for a QPay merchant account** (qpay.mn → merchant / business). Ask for **e-commerce API access** ("API холболт"). You will receive a **Client ID (username)**, a **Client secret (password)** and an **Invoice code**, plus sandbox (test) credentials and their current API documentation.
 2. **Ask QPay about e-barimt**: can they issue e-barimt receipts automatically for your merchant account? (See `05-ebarimt-and-future.md`.)
-3. **Register the domain**: `.mn` through a Mongolian registrar (e.g. Datacom), or `.com`. Register it in the **company's name**, with a family e-mail address that will exist for years.
+3. **Register the `.mn` domain** through a Mongolian registrar (e.g. Datacom). Ideas for **Бахь Бат Барилгын Материал** (check which are free): `bakhbat.mn`, `bakhbat-material.mn`, `bakhbatmaterial.mn`. A short name is easier to say on the phone and to print on signs. Register it in the **company's name**, with a family e-mail address that will exist for years.
 
 ## Phase 1: Hosting and WordPress
 
@@ -75,55 +75,60 @@ Also install the **WooCommerce mobile app** (iPhone/Android, official) on the ph
 - Privacy policy page: set it (see Phase 5)
 
 **Checkout fields** (edit the Checkout page with the block editor):
-- Make **Phone** required. Delivery staff need it.
+- Make **Phone** required, so you can call the customer about their order.
 - Keep **Company** optional, for business customers.
-- The "Address line 1" label can be renamed to "Дүүрэг, хороо, байр, тоот" with Loco Translate.
+- With pickup as the only option (Phase 4), the block checkout shows a **Pickup** choice and does **not** ask for a delivery address. Customers only enter their name, phone and e-mail.
 
 **WooCommerce → Settings → Emails**
 - Set the "From" name to the shop name and the "From" address to a real mailbox on your domain.
 - Set up **WP Mail SMTP** with the mailbox provider (Google Workspace, Zoho or the host's mail).
 - Send a test e-mail.
 
-## Phase 4: Delivery (shipping)
+## Phase 4: Pickup at the factory (no delivery for now)
 
-**WooCommerce → Settings → Shipping → Add zone "Монгол улс"** (region: Mongolia). Add these methods:
+Customers **pay online with QPay, then come to the factory to collect**.
 
-| Method | Name customers see | Cost |
-|---|---|---|
-| Local pickup | Үйлдвэрээс өөрөө авах (address, opening hours) | 0 ₮ |
-| Flat rate | Улаанбаатар хот дотор хүргэлт (1–2 хоног) | e.g. 5,000 ₮ |
-| Free shipping | Үнэгүй хүргэлт (UB, 200,000₮-с дээш) | 0 ₮. Requirement: minimum order amount |
-| Flat rate | Орон нутаг – унаанд тавьж өгөх (cost paid by customer on arrival) | e.g. 5,000 ₮ |
+1. **WooCommerce → Settings → Shipping → Local pickup** (the block-checkout pickup settings):
+   - Enable local pickup: ✔
+   - Title: **Үйлдвэрээс өөрөө авах**
+   - Cost: **0**
+   - Add one pickup location: **Бахь Бат Барилгын Материал**, with the factory address and the details "[Даваа–Баасан 09:00–18:00]. Захиалгын дугаараа хэлж авна."
+2. Do **not** add delivery methods (flat rate or free shipping). Customers then cannot choose delivery by mistake.
+3. Edit the **"Processing order"** e-mail (WooCommerce → Settings → Emails → Processing order → Additional content). Write: "Төлбөр баталгаажлаа. Захиалгаа [ажлын цаг]-д үйлдвэрээс авна уу. Хаяг: [...]. Захиалгын дугаараа хэлнэ үү. Утас: [...]". This e-mail is sent automatically the moment QPay confirms payment.
 
-Heavy or large items: create a **Shipping class** "Том овортой" (bulky) and give it an extra cost in the flat-rate method. Then pick that class on those products.
+Because the factory is in an industrial zone, **directions are the most important information on the site**. Show these on the Contact page, the pickup page and in the e-mail:
+- a Google Maps pin
+- a photo of the gate or sign
+- a nearby landmark or bus stop
+
+**Adding delivery later:** if delivery is wanted one day, add "Flat rate" or "Free shipping" methods in the same Shipping settings. Nothing else on the site needs to change.
 
 ## Phase 5: Pages and menus
 
 Create these pages with the block editor. Drafts of the text are in `page-templates.md`.
 
-1. **Нүүр (Home)**: a large photo of the factory or products, a short trust message ("20 жилийн туршлагатай…"), main categories, best-sellers, and a delivery/QPay info strip
+1. **Нүүр (Home)**: a large photo of the factory or products, a short trust message, main categories, best-sellers, and an info strip: "QPay-ээр онлайн төлөөд үйлдвэрээс шууд аваарай" (pay online with QPay, collect at the factory)
 2. **Дэлгүүр (Shop)**: created by WooCommerce
-3. **Бидний тухай (About us)**: history, quality control, certificates, factory photos, customer and partner logos
-4. **Хүргэлт ба төлбөр (Delivery & payment)**
+3. **Бидний тухай (About us)**: a short version at launch (what you make, where you are, photos). Add the history later.
+4. **Захиалга авах ба төлбөр (Pickup & payment)**: how to pay, where and when to collect, the map
 5. **Холбоо барих (Contact)**: phone, Facebook, e-mail, address, map (Google Maps embed block), opening hours
 6. **Буцаалт ба баталгаа (Returns & warranty)**
 7. **Нууцлалын бодлого (Privacy policy)**
 
 Set up the menus in **Appearance → Menus** (or the Astra header builder):
-- Main menu: Нүүр · Бүтээгдэхүүн (categories) · Бидний тухай · Хүргэлт · Холбоо барих
+- Main menu: Нүүр · Бүтээгдэхүүн (categories) · Бидний тухай · Захиалга авах · Холбоо барих
 - Footer menu: the policies, plus phone and Facebook
 
 **Search and filtering:** add the **Product Search** block to the header. On the Shop and category pages, add WooCommerce's **Product Filters** blocks (price, category, attribute such as brand/size, stock status). Filters only work for things you enter consistently, so use **Attributes** (Products → Attributes) such as `Хэмжээ` (size), `Материал` (material) and `Брэнд` (brand).
 
 ## Phase 6: Catalogue structure
 
-- **Categories** (Products → Categories), at most two levels deep, for example:
+- **Categories** (Products → Categories), at most two levels deep. The final list will be built from your Excel product list. A starting example:
+  - Барилгын материал › …
+  - Төмөр эдлэл / металл бүтээгдэхүүн › …
+  - Бэхэлгээ (боолт, шураг, хадаас)
   - Гар багаж › Алх, Түлхүүр, Халив…
   - Цахилгаан багаж
-  - Бэхэлгээ (боолт, шураг, хадаас)
-  - Барилгын тоног
-  - Цэцэрлэг / хашаа
-  - Өвлийн бараа (шороо цасны хүрз, …)
 - Give every product an **SKU** (your internal code). Bulk price and stock updates by spreadsheet depend on it.
 - Add the first 10 products by hand (see the Family Maintenance Guide). Bulk-import the rest with **Products → Import** (CSV from Excel).
 
@@ -142,8 +147,9 @@ Follow `04-seo-security-backups.md`.
 - [ ] Order e-mails arrive (customer and shop) and do not go to spam
 - [ ] Checked on 2 phones (Android and iPhone) and on a computer
 - [ ] All prices show in ₮ with no decimals
-- [ ] Delivery fees are correct
-- [ ] About, Contact, Delivery, Returns and Privacy pages are filled in
+- [ ] Checkout offers only pickup and does not ask for an address
+- [ ] The "Processing order" e-mail shows the pickup address, hours and phone
+- [ ] About, Contact, Pickup, Returns and Privacy pages are filled in
 - [ ] Backups: UpdraftPlus has made its first backup to Google Drive
 - [ ] Wordfence two-factor login is on for every Administrator
 - [ ] Sandbox mode is **off**, and QPay **debug log** is off

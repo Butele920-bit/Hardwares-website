@@ -10,7 +10,7 @@ Three options, from simplest to most automated:
 
 | Stage | How | Effort |
 |---|---|---|
-| **A. Launch (recommended)** | Issue the e-barimt with the system the factory already uses (POS or accounting software) when you process each online order. Write the receipt number in an **order note**. Send the receipt (QR / lottery number) to the customer by e-mail or SMS, or print it with the delivery. | No development |
+| **A. Launch (recommended)** | Issue the e-barimt with the system the factory already uses (POS or accounting software) when you process each online order. Write the receipt number in an **order note**. Send the receipt (QR / lottery number) to the customer by e-mail or SMS, or hand it over when the customer collects the order. | No development |
 | **B. Through QPay** | QPay offers an e-barimt service for merchants. Ask QPay whether it can issue the receipt automatically when the invoice is paid, for your account. If yes, a developer adds about one extra API call in `verify_and_complete()` after `payment_complete()`. | Small (about 1 day) |
 | **C. Direct to the tax system** | Connect to the official PosAPI. Only worth it at high volume. | Medium |
 
@@ -40,7 +40,7 @@ All of these use built-in features:
 2. **Pre-orders for spring with an early discount.** Use a **Coupon** (Marketing → Coupons), for example 10% for orders before 1 March, and promote it on Facebook.
 3. **Business (B2B) orders**: construction companies and repair shops plan their spring purchases in winter. Add a "Байгууллагын захиалга / үнийн санал авах" (business order / request a quote) page with a contact form and phone number.
 4. **Gift sets** for Цагаан сар (Lunar New Year) and holidays: tool sets as products with a nice photo.
-5. **Free delivery threshold** during slow months (change the Free shipping minimum).
+5. **Delivery as a winter service** (optional, later): offer delivery only for large orders in the slow months by adding a "Flat rate" method in WooCommerce → Shipping.
 6. **Facebook for WooCommerce**: your products appear in the Facebook and Instagram shop. Mongolian customers live on Facebook.
 7. Watch which products sell in winter (**WooCommerce → Analytics**) and adjust each year.
 
@@ -48,6 +48,6 @@ All of these use built-in features:
 
 - New pages and sections: the block editor
 - New products or categories: no limit
-- New delivery zones or prices: WooCommerce → Shipping
+- Delivery service, when you want it: WooCommerce → Shipping → add "Flat rate" or "Free shipping". The checkout then asks for an address automatically.
 - Wholesale prices: the official WooCommerce or popular "B2B/wholesale" plugins, tested on staging
 - Mobile app, marketplace or ERP connection: WooCommerce has a standard REST API, so any developer can connect to it without touching the site

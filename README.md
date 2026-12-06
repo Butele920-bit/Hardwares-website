@@ -1,6 +1,8 @@
-# Hardware & Tools Factory: Online Store
+# Бахь Бат Барилгын Материал: Online Store
 
-The online shop for a hardware and tools factory in Ulaanbaatar. It is built on **WordPress + WooCommerce** so the family can run it without a programmer.
+The online shop for Бахь Бат Барилгын Материал, a building materials and tools factory in Ulaanbaatar. Customers browse the products, **pay online with QPay and collect at the factory** (no delivery for now; it can be added later in settings).
+
+It is built on **WordPress + WooCommerce** so the family can run it without a programmer.
 
 - **Language:** Mongolian (Cyrillic). English and Chinese can be added later.
 - **Currency:** MNT (₮)
