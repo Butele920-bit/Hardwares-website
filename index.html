@@ -6,6 +6,11 @@
   <meta name="theme-color" content="#1f2a44" />
   <title>My Daily Path</title>
   <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Daily Path" />
 </head>
 <body>
   <header class="top">
@@ -33,7 +38,15 @@
       <div class="card quote-card">
         <p id="quote-text" class="quote"></p>
         <p id="quote-author" class="muted"></p>
-        <button id="quote-next" class="ghost small">Another one</button>
+        <div class="row">
+          <button id="quote-next" class="ghost small">Another one</button>
+          <button id="quote-add-toggle" class="ghost small">＋ My own words</button>
+        </div>
+        <div id="quote-add" hidden>
+          <input id="quote-new" type="text" placeholder="Words that push me to work hard…" />
+          <div class="row" style="margin-top:8px"><input id="quote-new-by" type="text" placeholder="Who said it (optional)" /><button id="quote-save" class="primary small">Save</button></div>
+          <ul id="my-quotes" class="plain-list"></ul>
+        </div>
       </div>
 
       <div class="card">
@@ -49,6 +62,19 @@
         <h2>Today's one goal</h2>
         <input id="goal-input" type="text" placeholder="The most important thing I will do today…" />
         <label class="inline"><input id="goal-done" type="checkbox" /> Done!</label>
+      </div>
+
+      <div class="card">
+        <div class="row between">
+          <h2>Daily habits</h2>
+          <button id="habit-edit" class="ghost small">Edit</button>
+        </div>
+        <div id="habit-list" class="habits"></div>
+        <div id="habit-editor" hidden>
+          <div class="row"><input id="habit-new" type="text" placeholder="New habit, e.g. 🏃 Exercise" /><button id="habit-add" class="ghost small">Add</button></div>
+          <p class="muted small-text">Tap ✕ to remove a habit. Past records are kept.</p>
+        </div>
+        <div id="habit-week" class="habit-week"></div>
       </div>
 
       <div class="stats">
@@ -91,6 +117,13 @@
         <input id="mood-energy" type="range" min="1" max="5" value="3" />
       </div>
       <div class="card">
+        <h2>Mood &amp; energy trend</h2>
+        <div id="mood-chart"></div>
+        <div class="legend"><span class="sw mood-sw"></span>Mood <span class="sw energy-sw"></span>Energy</div>
+        <h2 style="margin-top:16px">Most common feelings (30 days)</h2>
+        <div id="feeling-bars"></div>
+      </div>
+      <div class="card">
         <h2>Last 30 days</h2>
         <div class="mood-strip" id="mood-strip"></div>
         <p class="muted small-text">Tap a day to open it.</p>
@@ -121,6 +154,11 @@
           <button id="timer-start" class="primary">Start</button>
           <button id="timer-reset" class="ghost">Reset</button>
         </div>
+        <div class="sound-row">
+          <span class="muted">Background sound:</span>
+          <div class="chips" id="sound-chips"></div>
+        </div>
+        <label class="inline"><input id="interval-bell" type="checkbox" /> Gentle bell every 5 minutes</label>
         <label class="inline"><input id="breath-guide" type="checkbox" checked /> Breathing guide (in 4s · out 6s)</label>
         <label class="inline"><input id="bell-on" type="checkbox" checked /> Bell at start &amp; end</label>
       </div>
@@ -150,7 +188,9 @@
     </section>
   </main>
 
-  <footer class="muted">Day by day, a little better. 🌱</footer>
+  <footer class="muted">Day by day, a little better. 🌱
+    <button id="install-btn" class="ghost small" hidden>Install as app</button>
+  </footer>
   <script src="app.js"></script>
 </body>
 </html>

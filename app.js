@@ -5,7 +5,8 @@
   const $$ = (s) => document.querySelectorAll(s);
 
   // ---------- data ----------
-  const blank = () => ({ diary: {}, mood: {}, goals: {}, sessions: [] });
+  const DEFAULT_HABITS = ['💧 Drink water', '🏃 Exercise', '📖 Read', '😴 Sleep early'];
+  const blank = () => ({ diary: {}, mood: {}, goals: {}, sessions: [], habits: {}, habitList: [...DEFAULT_HABITS], myQuotes: [] });
   let data;
   try { data = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); }
   catch { data = blank(); }
@@ -16,6 +17,7 @@
   const fromKey = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
   const fmtDay = (k) => fromKey(k).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
   const TODAY = dayKey();
+  const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---------- quotes ----------
   const QUOTES = [
@@ -52,16 +54,29 @@
     ['The mind is everything. What you think, you become.', 'Buddha (attributed)'],
   ];
   const doy = Math.floor((fromKey(TODAY) - new Date(fromKey(TODAY).getFullYear(), 0, 0)) / 864e5);
-  let qi = doy % QUOTES.length;
-  const showQuote = () => { $('#quote-text').textContent = `“${QUOTES[qi][0]}”`; $('#quote-author').textContent = `— ${QUOTES[qi][1]}`; };
-  $('#quote-next').onclick = () => { qi = (qi + 1) % QUOTES.length; showQuote(); };
+  // Your own words come first in the rotation, so you see them often.
+  const pool = () => [...data.myQuotes.map((q) => [q.text, q.by || 'Me']), ...QUOTES];
+  let qi = doy % pool().length;
+  const showQuote = () => { const all = pool(), q = all[qi % all.length]; $('#quote-text').textContent = `“${q[0]}”`; $('#quote-author').textContent = `— ${q[1]}`; };
+  $('#quote-next').onclick = () => { qi = (qi + 1) % pool().length; showQuote(); };
+  $('#quote-add-toggle').onclick = () => { $('#quote-add').hidden = !$('#quote-add').hidden; renderMyQuotes(); };
+  $('#quote-save').onclick = () => {
+    const text = $('#quote-new').value.trim(); if (!text) return;
+    data.myQuotes.unshift({ text, by: $('#quote-new-by').value.trim() });
+    save(); $('#quote-new').value = $('#quote-new-by').value = '';
+    qi = 0; showQuote(); renderMyQuotes();
+  };
+  function renderMyQuotes() {
+    $('#my-quotes').innerHTML = data.myQuotes.map((q, i) => `<li><span>“${esc(q.text)}”${q.by ? ` <span class="muted">— ${esc(q.by)}</span>` : ''}</span><button class="link" data-delq="${i}">✕</button></li>`).join('');
+    $$('[data-delq]').forEach((b) => (b.onclick = () => { data.myQuotes.splice(+b.dataset.delq, 1); save(); qi = 0; showQuote(); renderMyQuotes(); }));
+  }
 
   // ---------- tabs ----------
   const openTab = (name) => {
     $$('.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
     $$('.tab').forEach((t) => t.classList.toggle('active', t.id === `tab-${name}`));
     if (name === 'history') renderHistory();
-    if (name === 'mood') renderMoodStrip();
+    if (name === 'mood') { renderMoodStrip(); renderMoodChart(); }
     location.hash = name;
     window.scrollTo({ top: 0 });
   };
@@ -104,7 +119,7 @@
   const setMood = (patch) => {
     const k = mDate.value;
     data.mood[k] = { ...moodOf(k), ...patch, updated: Date.now() };
-    save(); renderMood(); renderMoodStrip(); refreshToday();
+    save(); renderMood(); renderMoodStrip(); renderMoodChart(); refreshToday();
   };
   $('#mood-buttons').innerHTML = MOODS.map((m) => `<button data-v="${m.v}"><span class="emo">${m.e}</span><span>${m.l}</span></button>`).join('');
   $$('#mood-buttons button').forEach((b) => (b.onclick = () => setMood({ value: +b.dataset.v })));
@@ -151,7 +166,7 @@
   const CIRC = 2 * Math.PI * 88;
   const ring = $('#ring-fg');
   ring.style.strokeDasharray = CIRC;
-  let total = 5 * 60, left = total, running = false, endAt = 0, tick, breathTimer, wakeLock;
+  let total = 5 * 60, left = total, running = false, endAt = 0, tick, breathTimer, wakeLock, lastIntervalBell = 0;
 
   $('#presets').innerHTML = PRESETS.map((m) => `<button data-m="${m}">${m} min</button>`).join('');
   $$('#presets button').forEach((b) => (b.onclick = () => setDuration(+b.dataset.m)));
@@ -170,8 +185,8 @@
   }
 
   let audioCtx;
-  function bell() {
-    if (!$('#bell-on').checked) return;
+  function bell(soft) {
+    if (!$('#bell-on').checked && !soft) return;
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
       const now = audioCtx.currentTime;
@@ -179,7 +194,7 @@
         const o = audioCtx.createOscillator(), gn = audioCtx.createGain();
         o.type = 'sine'; o.frequency.value = f;
         gn.gain.setValueAtTime(0.0001, now);
-        gn.gain.exponentialRampToValueAtTime(0.25 / (i + 1), now + 0.02);
+        gn.gain.exponentialRampToValueAtTime((soft ? 0.1 : 0.25) / (i + 1), now + 0.02);
         gn.gain.exponentialRampToValueAtTime(0.0001, now + 4);
         o.connect(gn).connect(audioCtx.destination);
         o.start(now); o.stop(now + 4.1);
@@ -206,11 +221,15 @@
     running = true;
     endAt = Date.now() + left * 1000;
     $('#timer-start').textContent = 'Pause';
-    if (left === total) bell();
+    if (left === total) { lastIntervalBell = 0; bell(); }
     try { wakeLock = await navigator.wakeLock?.request('screen'); } catch { /* ignore */ }
+    startSound();
     tick = setInterval(() => {
       left = (endAt - Date.now()) / 1000;
-      if (left <= 0) finish(); else drawTimer();
+      if (left <= 0) return finish();
+      const elapsedMin = Math.floor((total - left) / 60);
+      if ($('#interval-bell').checked && elapsedMin > 0 && elapsedMin % 5 === 0 && elapsedMin !== lastIntervalBell) { lastIntervalBell = elapsedMin; bell(true); }
+      drawTimer();
     }, 250);
     breathe();
   }
@@ -219,6 +238,7 @@
     clearInterval(tick);
     $('#timer-start').textContent = 'Resume';
     wakeLock?.release?.(); wakeLock = null;
+    stopSound();
     breathe();
   }
   function finish() {
@@ -261,7 +281,6 @@
   }
 
   // ---------- history ----------
-  const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function renderHistory() {
     const q = $('#search').value.trim().toLowerCase();
     const keys = new Set([...Object.keys(data.diary), ...Object.keys(data.mood), ...data.sessions.map((s) => s.date)]);
@@ -305,6 +324,10 @@
       data.diary = { ...data.diary, ...(incoming.diary || {}) };
       data.mood = { ...data.mood, ...(incoming.mood || {}) };
       data.goals = { ...data.goals, ...(incoming.goals || {}) };
+      data.habits = { ...data.habits, ...(incoming.habits || {}) };
+      data.habitList = [...new Set([...data.habitList, ...(incoming.habitList || [])])];
+      const mq = new Set(data.myQuotes.map((q) => q.text));
+      data.myQuotes = [...data.myQuotes, ...(incoming.myQuotes || []).filter((q) => !mq.has(q.text))];
       const seen = new Set(data.sessions.map((s) => s.at));
       data.sessions = [...data.sessions, ...(incoming.sessions || []).filter((s) => !seen.has(s.at))].sort((a, b) => b.at - a.at);
       save(); init(); alert('Backup restored ✓');
@@ -312,12 +335,137 @@
     ev.target.value = '';
   };
 
+  // ---------- background sounds (generated, no downloads) ----------
+  const SOUNDS = [['none', 'Silence'], ['rain', '🌧 Rain'], ['ocean', '🌊 Ocean'], ['brown', '🌫 Soft noise'], ['bowl', '🔔 Singing bowl']];
+  let soundChoice = localStorage.getItem(KEY + '.sound') || 'none', soundNodes = [];
+  $('#sound-chips').innerHTML = SOUNDS.map(([k, l]) => `<button data-s="${k}">${l}</button>`).join('');
+  const markSound = () => $$('#sound-chips button').forEach((b) => b.classList.toggle('sel', b.dataset.s === soundChoice));
+  $$('#sound-chips button').forEach((b) => (b.onclick = () => {
+    soundChoice = b.dataset.s; localStorage.setItem(KEY + '.sound', soundChoice); markSound();
+    if (running) { stopSound(); startSound(); }
+  }));
+  markSound();
+  function noiseBuffer(ctx, brown) {
+    const len = ctx.sampleRate * 4, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w;
+    }
+    return buf;
+  }
+  function startSound() {
+    stopSound();
+    if (soundChoice === 'none') return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const ctx = audioCtx, out = ctx.createGain();
+      out.gain.setValueAtTime(0.0001, ctx.currentTime);
+      out.gain.exponentialRampToValueAtTime(1, ctx.currentTime + 2);
+      out.connect(ctx.destination);
+      soundNodes.push(out);
+      const src = ctx.createBufferSource(); src.loop = true; soundNodes.push(src);
+      if (soundChoice === 'rain') {
+        src.buffer = noiseBuffer(ctx, false);
+        const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 800;
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6000;
+        const g = ctx.createGain(); g.gain.value = 0.08;
+        src.connect(hp).connect(lp).connect(g).connect(out);
+      } else if (soundChoice === 'ocean') {
+        src.buffer = noiseBuffer(ctx, true);
+        const g = ctx.createGain(); g.gain.value = 0.25;
+        const lfo = ctx.createOscillator(), lfoG = ctx.createGain();
+        lfo.frequency.value = 0.09; lfoG.gain.value = 0.22;
+        lfo.connect(lfoG).connect(g.gain); lfo.start(); soundNodes.push(lfo);
+        src.connect(g).connect(out);
+      } else if (soundChoice === 'brown') {
+        src.buffer = noiseBuffer(ctx, true);
+        const g = ctx.createGain(); g.gain.value = 0.3;
+        src.connect(g).connect(out);
+      } else if (soundChoice === 'bowl') {
+        // a low, slowly pulsing drone
+        [174, 261.6, 349.2].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+          o.frequency.value = f; g.gain.value = 0.04 / (i + 1);
+          lfo.frequency.value = 0.12 + i * 0.05; lg.gain.value = 0.02 / (i + 1);
+          lfo.connect(lg).connect(g.gain); o.connect(g).connect(out);
+          o.start(); lfo.start(); soundNodes.push(o, lfo);
+        });
+        return;
+      }
+      src.start();
+    } catch { /* no audio */ }
+  }
+  function stopSound() {
+    soundNodes.forEach((n) => { try { n.stop ? n.stop() : n.disconnect(); } catch { /* already stopped */ } });
+    soundNodes = [];
+  }
+
+  // ---------- mood chart ----------
+  function renderMoodChart() {
+    const W = 600, H = 180, P = 24, days = 30, pts = [];
+    for (let i = days - 1; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); pts.push({ d, m: data.mood[dayKey(d)] || {} }); }
+    const x = (i) => P + (i * (W - 2 * P)) / (days - 1), y = (v) => H - P - ((v - 1) * (H - 2 * P)) / 4;
+    const line = (field) => {
+      let path = '', pen = false;
+      pts.forEach((p, i) => { const v = p.m[field]; if (v) { path += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`; pen = true; } else pen = false; });
+      return path;
+    };
+    const dots = pts.map((p, i) => (p.m.value ? `<circle cx="${x(i)}" cy="${y(p.m.value)}" r="4" class="c-mood"><title>${fmtDay(dayKey(p.d))}: ${MOODS[p.m.value - 1].l}</title></circle>` : '')).join('');
+    const grid = MOODS.map((m) => `<line x1="${P}" x2="${W - P}" y1="${y(m.v)}" y2="${y(m.v)}" class="grid"/><text x="0" y="${y(m.v) + 6}" font-size="17">${m.e}</text>`).join('');
+    const labels = [0, 10, 20, 29].map((i) => `<text x="${x(i)}" y="${H - 4}" class="axis" text-anchor="middle">${pts[i].d.getMonth() + 1}/${pts[i].d.getDate()}</text>`).join('');
+    const any = pts.some((p) => p.m.value);
+    $('#mood-chart').innerHTML = any
+      ? `<svg viewBox="0 0 ${W} ${H}" class="chart">${grid}<path d="${line('energy')}" class="l-energy"/><path d="${line('value')}" class="l-mood"/>${dots}${labels}</svg>`
+      : '<p class="muted">Record your mood for a few days and your trend will appear here.</p>';
+    const count = {};
+    pts.forEach((p) => (p.m.feelings || []).forEach((f) => (count[f] = (count[f] || 0) + 1)));
+    const top = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 6), max = top.length ? top[0][1] : 1;
+    $('#feeling-bars').innerHTML = top.length
+      ? top.map(([f, n]) => `<div class="bar-row"><span>${esc(f)}</span><div class="bar"><i style="width:${(n / max) * 100}%"></i></div><b>${n}</b></div>`).join('')
+      : '<p class="muted">No feelings picked yet.</p>';
+  }
+
+  // ---------- habits ----------
+  function renderHabits() {
+    const doneToday = new Set(data.habits[TODAY] || []), editing = !$('#habit-editor').hidden;
+    $('#habit-list').innerHTML = data.habitList.map((h, i) =>
+      `<button class="habit ${doneToday.has(h) ? 'sel' : ''}" data-h="${i}">${esc(h)}${editing ? ` <span class="x" data-delh="${i}">✕</span>` : ''}</button>`).join('')
+      || '<p class="muted">Add a habit you want to build.</p>';
+    $$('#habit-list .habit').forEach((b) => (b.onclick = (ev) => {
+      const h = data.habitList[+b.dataset.h];
+      if (ev.target.dataset.delh !== undefined) { data.habitList.splice(+b.dataset.h, 1); save(); return renderHabits(); }
+      const set = new Set(data.habits[TODAY] || []);
+      set.has(h) ? set.delete(h) : set.add(h);
+      data.habits[TODAY] = [...set]; save(); renderHabits();
+    }));
+    // this week grid
+    const days = [];
+    for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
+    const head = `<div></div>${days.map((d) => `<div class="hw-day">${d.toLocaleDateString(undefined, { weekday: 'narrow' })}</div>`).join('')}`;
+    const rows = data.habitList.map((h) => `<div class="hw-name">${esc(h)}</div>${days.map((d) => `<div class="hw-cell ${(data.habits[dayKey(d)] || []).includes(h) ? 'on' : ''}"></div>`).join('')}`).join('');
+    $('#habit-week').innerHTML = data.habitList.length ? head + rows : '';
+  }
+  $('#habit-edit').onclick = () => { const ed = $('#habit-editor'); ed.hidden = !ed.hidden; $('#habit-edit').textContent = ed.hidden ? 'Edit' : 'Done'; renderHabits(); };
+  $('#habit-add').onclick = () => {
+    const v = $('#habit-new').value.trim();
+    if (v && !data.habitList.includes(v)) { data.habitList.push(v); save(); }
+    $('#habit-new').value = ''; renderHabits();
+  };
+  $('#habit-new').addEventListener('keydown', (e) => e.key === 'Enter' && $('#habit-add').click());
+
+  // ---------- install as app / offline ----------
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  let installEvt;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; $('#install-btn').hidden = false; });
+  $('#install-btn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('#install-btn').hidden = true; };
+
   // ---------- init ----------
   function init() {
     $('#today-label').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
     dDate.value = mDate.value = TODAY;
     dDate.max = mDate.max = TODAY;
-    showQuote(); loadDiary(); renderMood(); renderMoodStrip(); setDuration(5); renderSessions(); refreshToday();
+    qi = data.myQuotes.length ? doy % data.myQuotes.length : doy % pool().length; showQuote(); loadDiary(); renderMood(); renderMoodStrip(); renderMoodChart(); renderHabits(); setDuration(5); renderSessions(); refreshToday();
     const h = location.hash.slice(1);
     if (h && $(`#tab-${h}`)) openTab(h);
   }
